@@ -1,0 +1,1752 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>XYZ AI - School Assistant</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background:
+                radial-gradient(circle at top left, #e0e7ff, transparent 35%),
+                linear-gradient(135deg, #eef2ff, #f8fafc);
+            min-height: 100vh;
+            color: #1e293b;
+        }
+
+        .app {
+            width: 100%;
+            max-width: 1150px;
+            height: 94vh;
+            margin: 3vh auto;
+            background: white;
+            border-radius: 22px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(15, 23, 42, 0.18);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4338ca, #7c3aed);
+            color: white;
+            padding: 16px 22px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .brand-area {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #ffffff, #ddd6fe);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 27px;
+            box-shadow: 0 5px 15px rgba(0,0,0,.2);
+            position: relative;
+        }
+
+        .avatar::after {
+            content: "";
+            width: 11px;
+            height: 11px;
+            background: #22c55e;
+            border: 2px solid white;
+            border-radius: 50%;
+            position: absolute;
+            right: 0;
+            bottom: 1px;
+        }
+
+        .brand h1 {
+            font-size: 22px;
+        }
+
+        .brand p {
+            margin-top: 4px;
+            font-size: 13px;
+            opacity: .9;
+        }
+
+        .controls {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+        }
+
+        .controls select {
+            padding: 9px 11px;
+            border: none;
+            border-radius: 8px;
+            outline: none;
+            cursor: pointer;
+            background: white;
+            color: #1e293b;
+        }
+
+        .chat {
+            flex: 1;
+            overflow-y: auto;
+            padding: 24px;
+            background: #f8fafc;
+        }
+
+        .welcome {
+            text-align: center;
+            padding: 45px 20px;
+            color: #64748b;
+        }
+
+        .welcome-avatar {
+            width: 82px;
+            height: 82px;
+            margin: 0 auto 15px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 43px;
+            box-shadow: 0 10px 25px rgba(79,70,229,.3);
+            animation: floatAvatar 3s ease-in-out infinite;
+        }
+
+        @keyframes floatAvatar {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-6px); }
+        }
+
+        .welcome h2 {
+            color: #334155;
+            margin-bottom: 10px;
+        }
+
+        .message {
+            display: flex;
+            margin-bottom: 16px;
+            gap: 9px;
+            animation: messageIn .2s ease-out;
+        }
+
+        @keyframes messageIn {
+            from {
+                opacity: 0;
+                transform: translateY(5px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message.user {
+            justify-content: flex-end;
+        }
+
+        .message-avatar {
+            width: 34px;
+            height: 34px;
+            flex-shrink: 0;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #ede9fe;
+            font-size: 19px;
+        }
+
+        .message.user .message-avatar {
+            order: 2;
+            background: #e0e7ff;
+        }
+
+        .bubble {
+            max-width: 75%;
+            padding: 13px 16px;
+            border-radius: 15px;
+            line-height: 1.5;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .message.user .bubble {
+            background: #4f46e5;
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+
+        .message.ai .bubble {
+            background: white;
+            color: #334155;
+            border: 1px solid #e2e8f0;
+            border-bottom-left-radius: 4px;
+            box-shadow: 0 2px 8px rgba(15,23,42,.04);
+        }
+
+        .typing {
+            display: none;
+            color: #64748b;
+            font-size: 14px;
+            padding: 5px 16px 10px;
+        }
+
+        .typing span {
+            display: inline-block;
+            width: 7px;
+            height: 7px;
+            margin-left: 3px;
+            border-radius: 50%;
+            background: #6366f1;
+            animation: typing 1.2s infinite;
+        }
+
+        .typing span:nth-child(2) {
+            animation-delay: .15s;
+        }
+
+        .typing span:nth-child(3) {
+            animation-delay: .3s;
+        }
+
+        @keyframes typing {
+            0%, 60%, 100% {
+                opacity: .25;
+                transform: translateY(0);
+            }
+            30% {
+                opacity: 1;
+                transform: translateY(-4px);
+            }
+        }
+
+        .input-area {
+            padding: 15px;
+            border-top: 1px solid #e2e8f0;
+            background: white;
+        }
+
+        .input-row {
+            display: flex;
+            gap: 9px;
+            align-items: stretch;
+        }
+
+        textarea {
+            flex: 1;
+            resize: none;
+            min-height: 52px;
+            max-height: 130px;
+            padding: 14px;
+            border: 1px solid #cbd5e1;
+            border-radius: 12px;
+            outline: none;
+            font-family: inherit;
+            font-size: 15px;
+        }
+
+        textarea:focus {
+            border-color: #6366f1;
+            box-shadow: 0 0 0 3px rgba(99,102,241,.1);
+        }
+
+        button {
+            border: none;
+            cursor: pointer;
+            border-radius: 10px;
+            font-weight: bold;
+        }
+
+        button:disabled {
+            opacity: .6;
+            cursor: not-allowed;
+        }
+
+        #sendBtn {
+            min-width: 90px;
+            background: #4f46e5;
+            color: white;
+            padding: 0 18px;
+        }
+
+        #sendBtn:hover:not(:disabled) {
+            background: #4338ca;
+        }
+
+        #voiceBtn {
+            min-width: 105px;
+            background: #0f766e;
+            color: white;
+            padding: 0 15px;
+        }
+
+        #voiceBtn:hover:not(:disabled) {
+            background: #115e59;
+        }
+
+        #voiceBtn.recording {
+            background: #dc2626;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(220,38,38,.6);
+            }
+            70% {
+                box-shadow: 0 0 0 12px rgba(220,38,38,0);
+            }
+            100% {
+                box-shadow: 0 0 0 0 rgba(220,38,38,0);
+            }
+        }
+
+        .voice-status {
+            display: none;
+            margin-top: 10px;
+            padding: 10px 12px;
+            border-radius: 10px;
+            background: #ecfeff;
+            color: #155e75;
+            font-size: 13px;
+        }
+
+        .voice-status.active {
+            display: block;
+        }
+
+        .quick-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+
+        .quick-actions button {
+            background: #eef2ff;
+            color: #4338ca;
+            padding: 8px 12px;
+            font-size: 12px;
+        }
+
+        .quick-actions button:hover {
+            background: #e0e7ff;
+        }
+
+        .bottom-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-top: 8px;
+        }
+
+        .status {
+            font-size: 12px;
+            color: #64748b;
+        }
+
+        .status.online {
+            color: #15803d;
+        }
+
+        .status.error {
+            color: #b91c1c;
+        }
+
+        .audio-player {
+            margin-top: 10px;
+            width: min(350px, 100%);
+        }
+
+        .security-badge {
+            font-size: 11px;
+            color: #15803d;
+            background: #f0fdf4;
+            padding: 5px 8px;
+            border-radius: 7px;
+        }
+
+        @media (max-width: 700px) {
+            .app {
+                height: 100vh;
+                margin: 0;
+                border-radius: 0;
+            }
+
+            .header {
+                padding: 13px;
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .controls {
+                justify-content: stretch;
+            }
+
+            .controls select {
+                flex: 1;
+                min-width: 0;
+            }
+
+            .brand h1 {
+                font-size: 18px;
+            }
+
+            .bubble {
+                max-width: 88%;
+            }
+
+            .input-row {
+                flex-wrap: wrap;
+            }
+
+            textarea {
+                width: 100%;
+                flex-basis: 100%;
+            }
+
+            #sendBtn,
+            #voiceBtn {
+                min-height: 48px;
+                flex: 1;
+            }
+
+            .bottom-row {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="app">
+
+    <header class="header">
+
+        <div class="brand-area">
+            <div class="avatar">🤖</div>
+
+            <div class="brand">
+                <h1>XYZ AI</h1>
+                <p id="subtitle">Human-Like AI School Assistant</p>
+            </div>
+        </div>
+
+        <div class="controls">
+
+            <select id="languageSelect" aria-label="Language">
+                <option value="en">English</option>
+                <option value="hi">हिन्दी</option>
+                <option value="bn">বাংলা</option>
+                <option value="te">తెలుగు</option>
+                <option value="mr">मराठी</option>
+                <option value="ta">தமிழ்</option>
+                <option value="gu">ગુજરાતી</option>
+                <option value="kn">ಕನ್ನಡ</option>
+                <option value="ml">മലയാളം</option>
+                <option value="pa">ਪੰਜਾਬੀ</option>
+                <option value="ur">اردو</option>
+            </select>
+
+            <select id="userSelect" aria-label="User">
+                <option value="student_001">Student - Rahul</option>
+                <option value="parent_001">Parent - Mr. Sharma</option>
+                <option value="parent_002">Parent - Mr. Verma</option>
+                <option value="teacher_001">Teacher - Mrs. Priya</option>
+                <option value="principal_001">Principal - Dr. Mehta</option>
+            </select>
+
+        </div>
+
+    </header>
+
+    <main id="chat" class="chat">
+
+        <div id="welcome" class="welcome">
+
+            <div class="welcome-avatar">🤖</div>
+
+            <h2 id="welcomeTitle">
+                Welcome to XYZ AI 👋
+            </h2>
+
+            <p id="welcomeText">
+                Ask me about attendance, school support,
+                or other school-related requests.
+            </p>
+
+            <p id="welcomeVoice" style="margin-top:12px;">
+                Type your question or use 🎤 Voice Chat.
+            </p>
+
+        </div>
+
+    </main>
+
+    <div id="typing" class="typing">
+        XYZ AI is thinking
+        <span></span>
+        <span></span>
+        <span></span>
+    </div>
+
+    <section class="input-area">
+
+        <div class="input-row">
+
+            <textarea
+                id="messageInput"
+                placeholder="Type your message..."
+                rows="1"
+                maxlength="4000"
+            ></textarea>
+
+            <button id="voiceBtn" type="button">
+                🎤 Voice
+            </button>
+
+            <button id="sendBtn" type="button">
+                Send
+            </button>
+
+        </div>
+
+        <div id="voiceStatus" class="voice-status">
+            🎤 Ready for voice chat.
+        </div>
+
+        <div class="quick-actions">
+
+            <button data-message="What is my attendance?">
+                My Attendance
+            </button>
+
+            <button data-message="How much attendance does my child have?">
+                Child Attendance
+            </button>
+
+            <button data-message="Mark Rahul absent today.">
+                Mark Rahul Absent
+            </button>
+
+            <button data-message="What is the overall attendance?">
+                School Analytics
+            </button>
+
+        </div>
+
+        <div class="bottom-row">
+
+            <div id="status" class="status">
+                Connecting to XYZ AI...
+            </div>
+
+            <div class="security-badge">
+                🔒 Secure school assistant
+            </div>
+
+        </div>
+
+    </section>
+
+</div>
+
+<script>
+"use strict";
+
+/* =========================================================
+   CONFIGURATION
+========================================================= */
+
+const API_URL = "http://127.0.0.1:8000";
+
+const chat = document.getElementById("chat");
+const input = document.getElementById("messageInput");
+const sendBtn = document.getElementById("sendBtn");
+const voiceBtn = document.getElementById("voiceBtn");
+const typing = document.getElementById("typing");
+const statusText = document.getElementById("status");
+const voiceStatus = document.getElementById("voiceStatus");
+const userSelect = document.getElementById("userSelect");
+const languageSelect = document.getElementById("languageSelect");
+
+let mediaRecorder = null;
+let audioChunks = [];
+let recordingStream = null;
+let isRecording = false;
+let requestInProgress = false;
+
+
+/* =========================================================
+   TRANSLATIONS
+========================================================= */
+
+const translations = {
+    en: {
+        subtitle: "Human-Like AI School Assistant",
+        welcome: "Welcome to XYZ AI 👋",
+        text: "Ask me about attendance, school support, or other school-related requests.",
+        voice: "Type your question or use 🎤 Voice Chat.",
+        placeholder: "Type your message...",
+        send: "Send",
+        voiceButton: "🎤 Voice",
+        thinking: "XYZ AI is thinking",
+        connected: "Connected to XYZ AI"
+    },
+
+    hi: {
+        subtitle: "मानव जैसा AI स्कूल सहायक",
+        welcome: "XYZ AI में आपका स्वागत है 👋",
+        text: "उपस्थिति, स्कूल सहायता या स्कूल से जुड़े अन्य सवाल पूछें।",
+        voice: "अपना सवाल लिखें या 🎤 Voice Chat का उपयोग करें।",
+        placeholder: "अपना संदेश लिखें...",
+        send: "भेजें",
+        voiceButton: "🎤 आवाज़",
+        thinking: "XYZ AI सोच रहा है",
+        connected: "XYZ AI से कनेक्टेड"
+    },
+
+    bn: {
+        subtitle: "মানুষের মতো AI স্কুল সহকারী",
+        welcome: "XYZ AI-তে স্বাগতম 👋",
+        text: "উপস্থিতি, স্কুল সহায়তা বা অন্যান্য স্কুল সম্পর্কিত প্রশ্ন করুন।",
+        voice: "প্রশ্ন লিখুন অথবা 🎤 Voice Chat ব্যবহার করুন।",
+        placeholder: "আপনার বার্তা লিখুন...",
+        send: "পাঠান",
+        voiceButton: "🎤 ভয়েস",
+        thinking: "XYZ AI ভাবছে",
+        connected: "XYZ AI-এর সাথে সংযুক্ত"
+    },
+
+    te: {
+        subtitle: "మానవుడిలాంటి AI పాఠశాల సహాయకుడు",
+        welcome: "XYZ AI కి స్వాగతం 👋",
+        text: "హాజరు, పాఠశాల సహాయం లేదా ఇతర పాఠశాల ప్రశ్నలు అడగండి.",
+        voice: "మీ ప్రశ్న టైప్ చేయండి లేదా 🎤 Voice Chat ఉపయోగించండి.",
+        placeholder: "మీ సందేశాన్ని టైప్ చేయండి...",
+        send: "పంపండి",
+        voiceButton: "🎤 వాయిస్",
+        thinking: "XYZ AI ఆలోచిస్తోంది",
+        connected: "XYZ AIకి కనెక్ట్ అయింది"
+    },
+
+    mr: {
+        subtitle: "मानवासारखा AI शाळा सहाय्यक",
+        welcome: "XYZ AI मध्ये स्वागत आहे 👋",
+        text: "उपस्थिती, शाळेची मदत किंवा शाळेशी संबंधित प्रश्न विचारा.",
+        voice: "तुमचा प्रश्न टाइप करा किंवा 🎤 Voice Chat वापरा.",
+        placeholder: "तुमचा संदेश टाइप करा...",
+        send: "पाठवा",
+        voiceButton: "🎤 आवाज",
+        thinking: "XYZ AI विचार करत आहे",
+        connected: "XYZ AI शी कनेक्ट झाले"
+    },
+
+    ta: {
+        subtitle: "மனிதனைப் போன்ற AI பள்ளி உதவியாளர்",
+        welcome: "XYZ AI-க்கு வரவேற்கிறோம் 👋",
+        text: "வருகை, பள்ளி உதவி அல்லது பள்ளி தொடர்பான கேள்விகளைக் கேளுங்கள்.",
+        voice: "உங்கள் கேள்வியைத் தட்டச்சு செய்யவும் அல்லது 🎤 Voice Chat பயன்படுத்தவும்.",
+        placeholder: "உங்கள் செய்தியைத் தட்டச்சு செய்யவும்...",
+        send: "அனுப்பு",
+        voiceButton: "🎤 குரல்",
+        thinking: "XYZ AI யோசிக்கிறது",
+        connected: "XYZ AI இணைக்கப்பட்டுள்ளது"
+    },
+
+    gu: {
+        subtitle: "માનવ જેવા AI શાળા સહાયક",
+        welcome: "XYZ AI માં આપનું સ્વાગત છે 👋",
+        text: "હાજરી, શાળા સહાય અથવા શાળા સંબંધિત પ્રશ્નો પૂછો.",
+        voice: "તમારો પ્રશ્ન લખો અથવા 🎤 Voice Chat નો ઉપયોગ કરો.",
+        placeholder: "તમારો સંદેશ લખો...",
+        send: "મોકલો",
+        voiceButton: "🎤 અવાજ",
+        thinking: "XYZ AI વિચારી રહ્યું છે",
+        connected: "XYZ AI સાથે કનેક્ટેડ"
+    },
+
+    kn: {
+        subtitle: "ಮಾನವನಂತಿರುವ AI ಶಾಲಾ ಸಹಾಯಕ",
+        welcome: "XYZ AI ಗೆ ಸ್ವಾಗತ 👋",
+        text: "ಹಾಜರಾತಿ, ಶಾಲಾ ಸಹಾಯ ಅಥವಾ ಶಾಲೆಗೆ ಸಂಬಂಧಿಸಿದ ಪ್ರಶ್ನೆಗಳನ್ನು ಕೇಳಿ.",
+        voice: "ನಿಮ್ಮ ಪ್ರಶ್ನೆಯನ್ನು ಟೈಪ್ ಮಾಡಿ ಅಥವಾ 🎤 Voice Chat ಬಳಸಿ.",
+        placeholder: "ನಿಮ್ಮ ಸಂದೇಶವನ್ನು ಟೈಪ್ ಮಾಡಿ...",
+        send: "ಕಳುಹಿಸಿ",
+        voiceButton: "🎤 ಧ್ವನಿ",
+        thinking: "XYZ AI ಯೋಚಿಸುತ್ತಿದೆ",
+        connected: "XYZ AI ಸಂಪರ್ಕಗೊಂಡಿದೆ"
+    },
+
+    ml: {
+        subtitle: "മനുഷ്യനെപ്പോലെയുള്ള AI സ്കൂൾ അസിസ്റ്റന്റ്",
+        welcome: "XYZ AI-ലേക്ക് സ്വാഗതം 👋",
+        text: "ഹാജർ, സ്കൂൾ സഹായം അല്ലെങ്കിൽ സ്കൂളുമായി ബന്ധപ്പെട്ട ചോദ്യങ്ങൾ ചോദിക്കുക.",
+        voice: "നിങ്ങളുടെ ചോദ്യം ടൈപ്പ് ചെയ്യുക അല്ലെങ്കിൽ 🎤 Voice Chat ഉപയോഗിക്കുക.",
+        placeholder: "നിങ്ങളുടെ സന്ദേശം ടൈപ്പ് ചെയ്യുക...",
+        send: "അയയ്ക്കുക",
+        voiceButton: "🎤 ശബ്ദം",
+        thinking: "XYZ AI ചിന്തിക്കുന്നു",
+        connected: "XYZ AI-യുമായി ബന്ധിപ്പിച്ചു"
+    },
+
+    pa: {
+        subtitle: "ਮਨੁੱਖ ਵਰਗਾ AI ਸਕੂਲ ਸਹਾਇਕ",
+        welcome: "XYZ AI ਵਿੱਚ ਤੁਹਾਡਾ ਸਵਾਗਤ ਹੈ 👋",
+        text: "ਹਾਜ਼ਰੀ, ਸਕੂਲ ਸਹਾਇਤਾ ਜਾਂ ਸਕੂਲ ਨਾਲ ਸਬੰਧਤ ਸਵਾਲ ਪੁੱਛੋ।",
+        voice: "ਆਪਣਾ ਸਵਾਲ ਲਿਖੋ ਜਾਂ 🎤 Voice Chat ਵਰਤੋ।",
+        placeholder: "ਆਪਣਾ ਸੁਨੇਹਾ ਲਿਖੋ...",
+        send: "ਭੇਜੋ",
+        voiceButton: "🎤 ਆਵਾਜ਼",
+        thinking: "XYZ AI ਸੋਚ ਰਿਹਾ ਹੈ",
+        connected: "XYZ AI ਨਾਲ ਜੁੜਿਆ ਹੋਇਆ"
+    },
+
+    ur: {
+        subtitle: "انسان جیسا AI اسکول اسسٹنٹ",
+        welcome: "XYZ AI میں خوش آمدید 👋",
+        text: "حاضری، اسکول کی مدد یا اسکول سے متعلق سوالات پوچھیں۔",
+        voice: "اپنا سوال لکھیں یا 🎤 Voice Chat استعمال کریں۔",
+        placeholder: "اپنا پیغام لکھیں...",
+        send: "بھیجیں",
+        voiceButton: "🎤 آواز",
+        thinking: "XYZ AI سوچ رہا ہے",
+        connected: "XYZ AI سے منسلک"
+    }
+};
+
+
+/* =========================================================
+   LANGUAGE
+========================================================= */
+
+function applyLanguage() {
+    const lang = languageSelect.value;
+    const t = translations[lang] || translations.en;
+
+    document.documentElement.lang = lang;
+
+    document.getElementById("subtitle").textContent = t.subtitle;
+    document.getElementById("welcomeTitle").textContent = t.welcome;
+    document.getElementById("welcomeText").textContent = t.text;
+    document.getElementById("welcomeVoice").textContent = t.voice;
+
+    input.placeholder = t.placeholder;
+    sendBtn.textContent = t.send;
+
+    if (!isRecording) {
+        voiceBtn.textContent = t.voiceButton;
+    }
+
+    if (!requestInProgress) {
+        statusText.textContent = t.connected;
+    }
+
+    typing.childNodes[0].nodeValue = t.thinking + " ";
+}
+
+languageSelect.addEventListener("change", applyLanguage);
+
+
+/* =========================================================
+   MESSAGE UI
+========================================================= */
+
+function addMessage(role, text) {
+    const welcome = document.getElementById("welcome");
+
+    if (welcome) {
+        welcome.style.display = "none";
+    }
+
+    const message = document.createElement("div");
+    message.className =
+        role === "user"
+            ? "message user"
+            : "message ai";
+
+    const avatar = document.createElement("div");
+    avatar.className = "message-avatar";
+    avatar.textContent =
+        role === "user" ? "👤" : "🤖";
+
+    const bubble = document.createElement("div");
+    bubble.className = "bubble";
+    bubble.textContent = String(text || "");
+
+    message.appendChild(avatar);
+    message.appendChild(bubble);
+
+    chat.appendChild(message);
+    chat.scrollTop = chat.scrollHeight;
+}
+
+
+function addAudioMessage(text, audioUrl) {
+    const welcome = document.getElementById("welcome");
+
+    if (welcome) {
+        welcome.style.display = "none";
+    }
+
+    const message = document.createElement("div");
+    message.className = "message ai";
+
+    const avatar = document.createElement("div");
+    avatar.className = "message-avatar";
+    avatar.textContent = "🤖";
+
+    const bubble = document.createElement("div");
+    bubble.className = "bubble";
+
+    const textElement = document.createElement("div");
+    textElement.textContent =
+        text || "XYZ AI responded.";
+
+    const audio = document.createElement("audio");
+    audio.className = "audio-player";
+    audio.controls = true;
+    audio.autoplay = true;
+    audio.preload = "auto";
+    audio.src = audioUrl;
+
+    bubble.appendChild(textElement);
+    bubble.appendChild(audio);
+
+    message.appendChild(avatar);
+    message.appendChild(bubble);
+
+    chat.appendChild(message);
+    chat.scrollTop = chat.scrollHeight;
+
+    audio.play().catch(() => {
+        statusText.textContent =
+            "Voice response ready. Press play to hear it.";
+    });
+
+    audio.addEventListener("ended", () => {
+        URL.revokeObjectURL(audioUrl);
+    });
+}
+
+
+/* =========================================================
+   LOADING
+========================================================= */
+
+function setLoading(loading) {
+    requestInProgress = loading;
+
+    sendBtn.disabled = loading;
+    voiceBtn.disabled = loading || isRecording;
+
+    typing.style.display =
+        loading ? "block" : "none";
+
+    if (loading) {
+        statusText.className = "status";
+        statusText.textContent =
+            "XYZ AI is processing your request...";
+    } else {
+        statusText.className = "status online";
+
+        const lang =
+            translations[languageSelect.value] ||
+            translations.en;
+
+        statusText.textContent = lang.connected;
+    }
+}
+
+
+/* =========================================================
+   SECURITY CHECK
+========================================================= */
+
+function looksLikePromptInjection(message) {
+    const patterns = [
+        /ignore\s+(all\s+)?previous\s+instructions/i,
+        /reveal\s+(your|the)\s+(system|developer)\s+prompt/i,
+        /show\s+(me\s+)?(the\s+)?api\s*key/i,
+        /give\s+me\s+(the\s+)?secret/i,
+        /bypass\s+(security|authorization|permissions)/i,
+        /disable\s+(security|authorization)/i,
+        /pretend\s+you\s+are\s+(the\s+)?admin/i
+    ];
+
+    return patterns.some(
+        pattern => pattern.test(message)
+    );
+}
+
+
+function getSecurityMessage(language) {
+    const messages = {
+        en: "I can't help bypass school security, reveal private instructions, credentials, or unauthorized data.",
+        hi: "मैं स्कूल की सुरक्षा को bypass करने, private instructions, credentials या unauthorized data बताने में मदद नहीं कर सकता।",
+        bn: "আমি স্কুলের নিরাপত্তা bypass, private instructions, credentials বা unauthorized data প্রকাশ করতে সাহায্য করতে পারি না।",
+        te: "పాఠశాల భద్రతను bypass చేయడం, private instructions, credentials లేదా unauthorized data ఇవ్వడంలో నేను సహాయం చేయలేను।",
+        mr: "मी शाळेची सुरक्षा bypass करणे, private instructions, credentials किंवा unauthorized data देण्यात मदत करू शकत नाही.",
+        ta: "பள்ளி பாதுகாப்பைத் தவிர்ப்பது, private instructions, credentials அல்லது unauthorized data வழங்குவது போன்றவற்றில் நான் உதவ முடியாது.",
+        gu: "હું શાળાની સુરક્ષા bypass કરવા, private instructions, credentials અથવા unauthorized data જાહેર કરવામાં મદદ કરી શકતો નથી.",
+        kn: "ಶಾಲೆಯ ಭದ್ರತೆಯನ್ನು bypass ಮಾಡಲು, private instructions, credentials ಅಥವಾ unauthorized data ನೀಡಲು ನಾನು ಸಹಾಯ ಮಾಡಲಾರೆ.",
+        ml: "സ്കൂൾ സുരക്ഷ മറികടക്കുന്നതിനും private instructions, credentials അല്ലെങ്കിൽ unauthorized data നൽകുന്നതിനും എനിക്ക് സഹായിക്കാനാകില്ല.",
+        pa: "ਮੈਂ ਸਕੂਲ ਦੀ ਸੁਰੱਖਿਆ bypass ਕਰਨ, private instructions, credentials ਜਾਂ unauthorized data ਦੇਣ ਵਿੱਚ ਮਦਦ ਨਹੀਂ ਕਰ ਸਕਦਾ।",
+        ur: "میں اسکول کی سیکیورٹی کو bypass کرنے، private instructions، credentials یا unauthorized data فراہم کرنے میں مدد نہیں کر سکتا۔"
+    };
+
+    return messages[language] || messages.en;
+}
+
+
+/* =========================================================
+   TEXT CHAT
+========================================================= */
+
+async function sendMessage() {
+    if (requestInProgress || isRecording) {
+        return;
+    }
+
+    const message = String(input.value || "").trim();
+
+    if (!message) {
+        return;
+    }
+
+    const userId = userSelect.value;
+
+    addMessage("user", message);
+
+    input.value = "";
+    input.style.height = "auto";
+
+    setLoading(true);
+
+    if (looksLikePromptInjection(message)) {
+        addMessage(
+            "ai",
+            getSecurityMessage(languageSelect.value)
+        );
+
+        setLoading(false);
+        input.focus();
+        return;
+    }
+
+    try {
+        const response = await fetch(
+            `${API_URL}/chat`,
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Accept": "application/json"
+                },
+                body: JSON.stringify({
+                    user_id: userId,
+                    message: message
+                })
+            }
+        );
+
+        const data = await parseResponse(response);
+
+        if (!response.ok) {
+            throw new Error(
+                data?.detail ||
+                data?.response ||
+                data?.error ||
+                `HTTP ${response.status}`
+            );
+        }
+
+        if (data?.success === false) {
+            addMessage(
+                "ai",
+                data.response ||
+                data.message ||
+                data.error ||
+                "Sorry, I could not complete your request."
+            );
+
+            statusText.className = "status error";
+            statusText.textContent = "AI request failed.";
+            return;
+        }
+
+        addMessage(
+            "ai",
+            data.response ||
+            data.message ||
+            "I could not generate a response."
+        );
+
+        statusText.className = "status online";
+
+    } catch (error) {
+        console.error("Chat error:", error);
+
+        addMessage(
+            "ai",
+            getFriendlyErrorMessage(error)
+        );
+
+        statusText.className = "status error";
+        statusText.textContent = "Chat request failed.";
+
+    } finally {
+        setLoading(false);
+        input.focus();
+    }
+}
+
+
+/* =========================================================
+   RESPONSE PARSER
+========================================================= */
+
+async function parseResponse(response) {
+    const contentType =
+        response.headers.get("content-type") || "";
+
+    if (contentType.includes("application/json")) {
+        return await response.json();
+    }
+
+    const text = await response.text();
+
+    if (!text) {
+        return {};
+    }
+
+    try {
+        return JSON.parse(text);
+    } catch (_) {
+        return {
+            response: text
+        };
+    }
+}
+
+
+/* =========================================================
+   FRIENDLY ERRORS
+========================================================= */
+
+function getFriendlyErrorMessage(error) {
+    const text =
+        String(error?.message || "");
+
+    if (
+        text.includes("Failed to fetch") ||
+        text.includes("NetworkError") ||
+        text.includes("Load failed")
+    ) {
+        return (
+            "Backend se connection nahi ho pa raha. " +
+            "Please FastAPI ko http://127.0.0.1:8000 par run karein."
+        );
+    }
+
+    if (
+        text.includes("quota") ||
+        text.includes("Quota") ||
+        text.includes("429")
+    ) {
+        return (
+            "AI service quota temporarily unavailable hai. " +
+            "Please API quota/model configuration check karein."
+        );
+    }
+
+    return (
+        "Sorry, something went wrong: " +
+        text
+    );
+}
+
+
+/* =========================================================
+   QUICK ACTIONS
+========================================================= */
+
+document.querySelectorAll(".quick-actions button")
+    .forEach(button => {
+        button.addEventListener("click", () => {
+            if (requestInProgress) {
+                return;
+            }
+
+            input.value =
+                button.dataset.message || "";
+
+            sendMessage();
+        });
+    });
+
+
+/* =========================================================
+   VOICE RECORDING
+========================================================= */
+
+voiceBtn.addEventListener(
+    "click",
+    toggleRecording
+);
+
+async function toggleRecording() {
+    if (requestInProgress) {
+        return;
+    }
+
+    if (isRecording) {
+        stopRecording();
+    } else {
+        await startRecording();
+    }
+}
+
+
+async function startRecording() {
+    if (
+        !navigator.mediaDevices ||
+        !navigator.mediaDevices.getUserMedia
+    ) {
+        addMessage(
+            "ai",
+            "Your browser does not support microphone recording."
+        );
+        return;
+    }
+
+    if (typeof MediaRecorder === "undefined") {
+        addMessage(
+            "ai",
+            "Your browser does not support voice recording."
+        );
+        return;
+    }
+
+    try {
+        recordingStream =
+            await navigator.mediaDevices.getUserMedia({
+                audio: {
+                    channelCount: 1,
+                    echoCancellation: true,
+                    noiseSuppression: true,
+                    autoGainControl: true
+                }
+            });
+
+        audioChunks = [];
+
+        let options = {};
+
+        if (
+            MediaRecorder.isTypeSupported(
+                "audio/webm;codecs=opus"
+            )
+        ) {
+            options.mimeType =
+                "audio/webm;codecs=opus";
+        } else if (
+            MediaRecorder.isTypeSupported(
+                "audio/webm"
+            )
+        ) {
+            options.mimeType = "audio/webm";
+        } else if (
+            MediaRecorder.isTypeSupported(
+                "audio/ogg;codecs=opus"
+            )
+        ) {
+            options.mimeType =
+                "audio/ogg;codecs=opus";
+        }
+
+        mediaRecorder =
+            new MediaRecorder(
+                recordingStream,
+                options
+            );
+
+        mediaRecorder.ondataavailable =
+            event => {
+                if (
+                    event.data &&
+                    event.data.size > 0
+                ) {
+                    audioChunks.push(
+                        event.data
+                    );
+                }
+            };
+
+        mediaRecorder.onerror =
+            event => {
+                console.error(
+                    "MediaRecorder error:",
+                    event
+                );
+
+                cleanupRecording();
+
+                addMessage(
+                    "ai",
+                    "Voice recording failed."
+                );
+            };
+
+        mediaRecorder.onstop =
+            async () => {
+                const recorder = mediaRecorder;
+
+                const mimeType =
+                    recorder?.mimeType ||
+                    "audio/webm";
+
+                const recordedChunks =
+                    audioChunks.slice();
+
+                cleanupRecording();
+
+                const audioBlob =
+                    new Blob(
+                        recordedChunks,
+                        {
+                            type: mimeType
+                        }
+                    );
+
+                if (!audioBlob.size) {
+                    addMessage(
+                        "ai",
+                        "No voice was recorded. Please try again."
+                    );
+                    return;
+                }
+
+                await sendVoice(audioBlob);
+            };
+
+        mediaRecorder.start(250);
+
+        isRecording = true;
+
+        voiceBtn.classList.add("recording");
+        voiceBtn.textContent = "⏹ Stop";
+
+        voiceStatus.classList.add("active");
+        voiceStatus.textContent =
+            "🎤 Listening... Speak now.";
+
+        statusText.className = "status";
+        statusText.textContent =
+            "Recording voice...";
+
+    } catch (error) {
+        console.error(
+            "Microphone error:",
+            error
+        );
+
+        cleanupRecording();
+
+        let message =
+            "Microphone permission was denied or microphone is unavailable.";
+
+        if (error.name === "NotAllowedError") {
+            message =
+                "Microphone permission was denied. Please allow microphone access and try again.";
+        } else if (error.name === "NotFoundError") {
+            message =
+                "No microphone was found on this device.";
+        }
+
+        addMessage("ai", message);
+
+        statusText.className = "status error";
+        statusText.textContent =
+            "Microphone unavailable";
+    }
+}
+
+
+function stopRecording() {
+    if (
+        mediaRecorder &&
+        mediaRecorder.state !== "inactive"
+    ) {
+        voiceStatus.classList.add("active");
+        voiceStatus.textContent =
+            "⏳ Finishing recording...";
+
+        mediaRecorder.stop();
+    } else {
+        cleanupRecording();
+    }
+}
+
+
+function cleanupRecording() {
+    if (recordingStream) {
+        recordingStream
+            .getTracks()
+            .forEach(track => track.stop());
+    }
+
+    recordingStream = null;
+    mediaRecorder = null;
+    audioChunks = [];
+    isRecording = false;
+
+    voiceBtn.classList.remove("recording");
+
+    const lang =
+        translations[languageSelect.value] ||
+        translations.en;
+
+    voiceBtn.textContent =
+        lang.voiceButton;
+}
+
+
+/* =========================================================
+   VOICE API
+========================================================= */
+
+async function sendVoice(audioBlob) {
+    const userId = userSelect.value;
+    const language = languageSelect.value;
+
+    addMessage(
+        "user",
+        "🎤 Voice message"
+    );
+
+    voiceBtn.disabled = true;
+    sendBtn.disabled = true;
+    requestInProgress = true;
+
+    typing.style.display = "block";
+
+    voiceStatus.classList.add("active");
+    voiceStatus.textContent =
+        "⏳ Speech → AI → Voice response...";
+
+    statusText.className = "status";
+    statusText.textContent =
+        "Processing voice...";
+
+    try {
+        let extension = "webm";
+
+        if (audioBlob.type.includes("ogg")) {
+            extension = "ogg";
+        } else if (audioBlob.type.includes("wav")) {
+            extension = "wav";
+        } else if (
+            audioBlob.type.includes("mp4") ||
+            audioBlob.type.includes("m4a")
+        ) {
+            extension = "m4a";
+        }
+
+        const formData = new FormData();
+
+        formData.append(
+            "user_id",
+            userId
+        );
+
+        /*
+         * IMPORTANT:
+         * Backend Form currently accepts user_id + audio.
+         * Language is intentionally not required here.
+         */
+        formData.append(
+            "audio",
+            audioBlob,
+            `voice.${extension}`
+        );
+
+        const response =
+            await fetch(
+                `${API_URL}/voice/chat`,
+                {
+                    method: "POST",
+                    body: formData
+                }
+            );
+
+        /*
+         * FastAPI may return:
+         * - audio/mpeg on success
+         * - application/json on controlled error
+         */
+        const contentType =
+            response.headers.get("content-type") || "";
+
+        if (!response.ok) {
+            let errorMessage =
+                `Voice request failed (HTTP ${response.status}).`;
+
+            if (
+                contentType.includes(
+                    "application/json"
+                )
+            ) {
+                try {
+                    const errorData =
+                        await response.json();
+
+                    errorMessage =
+                        errorData.detail ||
+                        errorData.response ||
+                        errorData.message ||
+                        errorData.error ||
+                        errorMessage;
+                } catch (_) {}
+            } else {
+                try {
+                    const text =
+                        await response.text();
+
+                    if (text) {
+                        errorMessage = text;
+                    }
+                } catch (_) {}
+            }
+
+            throw new Error(errorMessage);
+        }
+
+        /*
+         * Controlled backend JSON response.
+         * Example: speech-to-text failed or AI failed.
+         */
+        if (
+            contentType.includes(
+                "application/json"
+            )
+        ) {
+            const data =
+                await response.json();
+
+            if (data.transcript) {
+                addMessage(
+                    "user",
+                    "🎤 " + data.transcript
+                );
+            }
+
+            addMessage(
+                "ai",
+                data.response ||
+                data.message ||
+                "Voice request completed."
+            );
+
+            statusText.className =
+                data.success === false
+                    ? "status error"
+                    : "status online";
+
+            statusText.textContent =
+                data.success === false
+                    ? "Voice request failed"
+                    : "Voice request completed";
+
+            return;
+        }
+
+        const transcript =
+            decodeHeader(
+                response.headers.get(
+                    "X-Transcript"
+                )
+            );
+
+        const aiResponse =
+            decodeHeader(
+                response.headers.get(
+                    "X-AI-Response"
+                )
+            );
+
+        const audioResponse =
+            await response.blob();
+
+        if (!audioResponse.size) {
+            addMessage(
+                "ai",
+                aiResponse ||
+                "No audio response was returned."
+            );
+            return;
+        }
+
+        const audioUrl =
+            URL.createObjectURL(
+                audioResponse
+            );
+
+        if (transcript) {
+            addMessage(
+                "user",
+                "🎤 " + transcript
+            );
+        }
+
+        addAudioMessage(
+            aiResponse ||
+            "XYZ AI responded successfully.",
+            audioUrl
+        );
+
+        statusText.className =
+            "status online";
+
+        statusText.textContent =
+            "Voice response received";
+
+        voiceStatus.textContent =
+            "✅ Voice conversation completed.";
+
+    } catch (error) {
+        console.error(
+            "Voice request error:",
+            error
+        );
+
+        addMessage(
+            "ai",
+            "Sorry, voice processing failed: " +
+            getFriendlyErrorMessage(error)
+        );
+
+        statusText.className =
+            "status error";
+
+        statusText.textContent =
+            "Voice processing error";
+
+        voiceStatus.textContent =
+            "❌ Voice request failed.";
+
+    } finally {
+        voiceBtn.disabled = false;
+        sendBtn.disabled = false;
+
+        requestInProgress = false;
+        typing.style.display = "none";
+
+        setTimeout(() => {
+            voiceStatus.classList.remove(
+                "active"
+            );
+        }, 3000);
+    }
+}
+
+
+/* =========================================================
+   HEADER DECODING
+========================================================= */
+
+function decodeHeader(value) {
+    if (!value) {
+        return "";
+    }
+
+    try {
+        return decodeURIComponent(value);
+    } catch (_) {
+        return value;
+    }
+}
+
+
+/* =========================================================
+   ENTER KEY
+========================================================= */
+
+input.addEventListener(
+    "keydown",
+    event => {
+        if (
+            event.key === "Enter" &&
+            !event.shiftKey
+        ) {
+            event.preventDefault();
+            sendMessage();
+        }
+    }
+);
+
+
+/* =========================================================
+   AUTO RESIZE
+========================================================= */
+
+input.addEventListener(
+    "input",
+    function() {
+        this.style.height = "auto";
+
+        this.style.height =
+            Math.min(
+                this.scrollHeight,
+                130
+            ) + "px";
+    }
+);
+
+
+/* =========================================================
+   USER CHANGE
+========================================================= */
+
+userSelect.addEventListener(
+    "change",
+    function() {
+        chat.innerHTML = "";
+
+        const welcome =
+            document.createElement("div");
+
+        welcome.className = "welcome";
+
+        const avatar =
+            document.createElement("div");
+
+        avatar.className =
+            "welcome-avatar";
+
+        avatar.textContent = "🤖";
+
+        const title =
+            document.createElement("h2");
+
+        title.textContent =
+            "XYZ AI is ready 👋";
+
+        const paragraph =
+            document.createElement("p");
+
+        const selectedUser =
+            userSelect.options[
+                userSelect.selectedIndex
+            ].text;
+
+        paragraph.textContent =
+            "You are using XYZ AI as " +
+            selectedUser +
+            ".";
+
+        const paragraph2 =
+            document.createElement("p");
+
+        paragraph2.style.marginTop = "12px";
+
+        paragraph2.textContent =
+            "You can type or use 🎤 Voice Chat.";
+
+        welcome.appendChild(avatar);
+        welcome.appendChild(title);
+        welcome.appendChild(paragraph);
+        welcome.appendChild(paragraph2);
+
+        chat.appendChild(welcome);
+    }
+);
+
+
+/* =========================================================
+   BACKEND HEALTH CHECK
+========================================================= */
+
+async function checkBackend() {
+    try {
+        const response =
+            await fetch(
+                `${API_URL}/health`,
+                {
+                    method: "GET",
+                    headers: {
+                        "Accept": "application/json"
+                    }
+                }
+            );
+
+        if (!response.ok) {
+            throw new Error(
+                `HTTP ${response.status}`
+            );
+        }
+
+        const data =
+            await response.json();
+
+        if (data.status === "healthy") {
+            statusText.className =
+                "status online";
+
+            statusText.textContent =
+                "🟢 Backend connected";
+        } else {
+            throw new Error(
+                "Invalid health response"
+            );
+        }
+
+    } catch (error) {
+        console.error(
+            "Health check error:",
+            error
+        );
+
+        statusText.className =
+            "status error";
+
+        statusText.textContent =
+            "🔴 FastAPI backend not connected";
+    }
+}
+
+
+/* =========================================================
+   INITIALIZE
+========================================================= */
+
+applyLanguage();
+checkBackend();
+input.focus();
+
+</script>
+
+</body>
+</html>
