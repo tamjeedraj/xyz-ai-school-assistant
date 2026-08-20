@@ -144,17 +144,18 @@ python -m http.server 5500
 The frontend will run at:
 
 http://127.0.0.1:5500
-
 Open this URL in your browser.
 
 🖥️ Run Backend + Frontend Together
-
 You need two terminals.
 
 Terminal 1 - Backend
 cd /d "D:\SHIKSHORA AI\shikshora-ai"
+
 .venv\Scripts\activate
+
 python -m uvicorn backend.main:app --reload
+
 Terminal 2 - Frontend
 cd /d "D:\SHIKSHORA AI\shikshora-ai\frontend"
 python -m http.server 5500
@@ -162,6 +163,7 @@ python -m http.server 5500
 Then open:
 
 http://127.0.0.1:5500
+
 🔗 API Configuration
 
 The frontend communicates with the FastAPI backend using:
@@ -180,8 +182,9 @@ FastAPI Backend
    ├── Voice API
    ├── Mock School APIs
    └── Escalation API
-💬 Demo Questions
 
+
+💬 Demo Questions
 For the project demonstration, try these questions:
 
 1. Student
@@ -214,8 +217,8 @@ AI Agent
 Text-to-Speech
      ↓
 AI Voice Response
-🌐 Supported Languages
 
+🌐 Supported Languages
 The interface supports:
 
 English
